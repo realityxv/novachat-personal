@@ -525,7 +525,7 @@ async function run(ch){
  S.ctrl=new AbortController();busy(true);
  let acc='',rs='',got=false,errMsg='',pend=false,last=0,timedOut=false,fin='';const tmo=Math.max(10,+$('tmo').value||90)*1000;let tm;
  const arm=()=>{clearTimeout(tm);tm=setTimeout(()=>{timedOut=true;S.ctrl.abort()},tmo)};
- const paint=()=>{if(pend)return;pend=true;const w=Math.max(0,90-(Date.now()-last));setTimeout(()=>requestAnimationFrame(()=>{pend=false;last=Date.now();el.innerHTML=md((rs?'<think>'+rs+'</think>':'')+acc);stickScroll()}),w)};
+ const paint=()=>{if(pend)return;pend=true;const w=Math.max(0,90-(Date.now()-last));setTimeout(()=>requestAnimationFrame(()=>{pend=false;last=Date.now();el.innerHTML=md((rs?'<think>'+rs+'</think>':'')+acc)}),w)};
  const tried=new Set([S.model]);let model=S.model;
  while(true){arm();
   try{fin=await stream(c,model,ch,el,(t,isR)=>{arm();if(!got){got=true;clearInterval(iv)}if(isR)rs+=t;else acc+=t;paint()});errMsg='';break}
@@ -539,7 +539,7 @@ async function run(ch){
  el.innerHTML=md(full)+(cut?'<div class="zw">Respuesta cortada por el límite de salida del modelo. Pulsa «Continuar» para completarla.</div>':'')+(errMsg?`<div class="err">${esc(errMsg)}</div>`:'');
  if(acc){const am={role:'assistant',content:full};if(cut)am.cut=1;ch.msgs.push(am);if(isCur){const n=projFiles(ch).map.size;if(n)toast(`${n} archivos de proyecto: revisa y descarga el ZIP`);updZip();el.after(actions(cut))}}
  else if(isCur&&errMsg)el.after(actions(0,1));
- persist();drawHist();if(isCur)stickScroll()}
+ persist();drawHist()}
 function send(){
  if(S.busy){S.ctrl&&S.ctrl.abort();return}
  const txt=inp.value.trim();if(!txt&&!S.att.length)return;if(!ready())return;const ch=cur();
@@ -567,7 +567,7 @@ function hl(c,l){l=(l||'').toLowerCase();if(/^(|md|markdown|text|txt|tree|plaint
  S.chats=store.g('nch2',[]);if(S.chats.length){S.cur=S.chats[0].id;render()}else newChat();if(!s.key&&!P[$('prov').value].nokey)setTimeout(openSet,500)})();
 /* ---------- Viewport / teclado Android ---------- */
 (()=>{const vv=window.visualViewport,r=document.documentElement;let raf;
- const set=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!vv||vv.scale<=1.01){r.style.setProperty('--vvh',Math.round(vv?vv.height:innerHeight)+'px');r.style.setProperty('--vvtop',Math.round(vv?vv.offsetTop:0)+'px')}stickScroll()})};
+ const set=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!vv||vv.scale<=1.01){r.style.setProperty('--vvh',Math.round(vv?vv.height:innerHeight)+'px');r.style.setProperty('--vvtop',Math.round(vv?vv.offsetTop:0)+'px')}})};
  if(vv){vv.addEventListener('resize',set);vv.addEventListener('scroll',set)}addEventListener('resize',set);addEventListener('orientationchange',set);set();
  inp.addEventListener('focus',()=>setTimeout(()=>{set();const m=$('msgs');m.scrollTop=m.scrollHeight},300));
  matchMedia('(min-width:801px)').addEventListener('change',e=>{if(e.matches)closeSide()});
